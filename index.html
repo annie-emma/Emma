@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e8">
+  <title>Миний амьтан</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Өдөр бүр анхаараарай</p>
+        <h1>Миний амьтан</h1>
+      </div>
+      <div class="day-badge" aria-live="polite">Өдөр <span id="day">1</span></div>
+    </header>
+
+    <section class="pet-card" aria-label="Таны амьтан">
+      <div class="scene">
+        <div class="sun" aria-hidden="true"></div>
+        <div class="stars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="wash-bubbles" id="wash-bubbles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="pet" id="pet" role="img" aria-label="Наймаалж">🐙</div>
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+      <div class="pet-caption">
+        <div>
+          <h2 id="pet-name">TJ</h2>
+          <p id="mood" aria-live="polite">Сайн байна уу! Хамтдаа тоглоё.</p>
+        </div>
+        <span class="heart" aria-hidden="true">♥</span>
+      </div>
+    </section>
+
+    <section class="needs" aria-label="Амьтны хэрэгцээ">
+      <div class="need">
+        <div class="need-heading"><span>🍎 Хоол</span><span id="food-value">85%</span></div>
+        <div class="meter"><div class="meter-fill food-fill" id="food-meter"></div></div>
+      </div>
+      <div class="need">
+        <div class="need-heading"><span>😊 Хөгжил</span><span id="fun-value">80%</span></div>
+        <div class="meter"><div class="meter-fill fun-fill" id="fun-meter"></div></div>
+      </div>
+      <div class="need">
+        <div class="need-heading"><span>🫧 Цэвэр байдал</span><span id="clean-value">90%</span></div>
+        <div class="meter"><div class="meter-fill clean-fill" id="clean-meter"></div></div>
+      </div>
+      <div class="need">
+        <div class="need-heading"><span>⚡ Эрч хүч</span><span id="energy-value">75%</span></div>
+        <div class="meter"><div class="meter-fill energy-fill" id="energy-meter"></div></div>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Амьтнаа асрах">
+      <button type="button" data-action="feed"><span>🍓</span>Хоол өгөх</button>
+      <button type="button" data-action="read"><span>📖</span>Унших</button>
+      <button type="button" data-action="play"><span>🎾</span>Тоглох</button>
+      <button type="button" data-action="phone"><span>📱</span>Утсаар үзэх</button>
+      <button type="button" data-action="clean"><span>🧼</span>Усанд оруулах</button>
+      <button type="button" data-action="sleep"><span>🌙</span><span id="sleep-label">Унтуулах</span></button>
+    </section>
+    <p class="hint" id="hint" aria-live="polite">Хэрэгцээг нь анхаараарай. Амьтан чинь автоматаар хадгалагдана.</p>
+    <button class="restart hidden" type="button" id="restart">Дахин эхлэх</button>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "minii-amitan-save";
+    const initialState = {
+      food: 85,
+      fun: 80,
+      clean: 90,
+      energy: 75,
+      sleeping: false,
+      ended: "",
+      foodCriticalAt: null,
+      neglectedAt: null,
+      day: 1,
+      startedAt: Date.now(),
+      lastUpdated: Date.now()
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return { ...initialState };
+      try {
+        const parsed = JSON.parse(saved);
+        const state = { ...initialState, ...parsed };
+        for (const key of ["food", "fun", "clean", "energy"]) {
+          if (typeof state[key] !== "number" || !Number.isFinite(state[key])) {
+            return { ...initialState };
+          }
+          state[key] = Math.max(0, Math.min(100, state[key]));
+        }
+        return state;
+      } catch {
+        return { ...initialState };
+      }
+    }
+
+    let state = loadState();
+    let fedUntil = 0;
+    let feedAnimationTimer;
+    let playAnimationTimer;
+    let washAnimationTimer;
+    const elements = {
+      pet: document.querySelector("#pet"),
+      mood: document.querySelector("#mood"),
+      day: document.querySelector("#day"),
+      sleepLabel: document.querySelector("#sleep-label"),
+      hint: document.querySelector("#hint"),
+      restart: document.querySelector("#restart"),
+      buttons: document.querySelectorAll(".actions button")
+    };
+
+    function save() {
+      state.lastUpdated = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      for (const need of ["food", "fun", "clean", "energy"]) {
+        const value = Math.round(state[need]);
+        document.querySelector(`#${need}-value`).textContent = `${value}%`;
+        const meter = document.querySelector(`#${need}-meter`);
+        meter.style.width = `${value}%`;
+        meter.parentElement.setAttribute("role", "progressbar");
+        meter.parentElement.setAttribute("aria-label", `${value} хувь`);
+        meter.parentElement.setAttribute("aria-valuemin", "0");
+        meter.parentElement.setAttribute("aria-valuemax", "100");
+        meter.parentElement.setAttribute("aria-valuenow", value);
+      }
+      elements.day.textContent = state.day;
+      const petSizeRem = Math.min(7, 1.75 + (Math.max(1, state.day) - 1) * 0.65);
+      elements.pet.style.fontSize = `${petSizeRem}rem`;
+      elements.sleepLabel.textContent = state.sleeping ? "Сэрээх" : "Унтуулах";
+      elements.pet.classList.toggle("sleeping", state.sleeping);
+      document.body.classList.toggle("night", state.sleeping && !state.ended);
+      document.querySelector(".game").classList.toggle("night", state.sleeping && !state.ended);
+      elements.buttons.forEach(button => button.disabled = Boolean(state.ended));
+      elements.restart.classList.toggle("hidden", !state.ended);
+
+      if (state.ended === "died") {
+        elements.pet.textContent = "🐙🥀";
+        elements.pet.setAttribute("aria-label", "Амьтан нас барсан");
+        elements.mood.textContent = "TJ өлссөөр байгаад нас барлаа.";
+        elements.hint.textContent = "Амьтан чинь хоолгүй хэт удаан байлаа.";
+      } else if (state.ended === "away") {
+        elements.pet.textContent = "🐙💨";
+        elements.pet.setAttribute("aria-label", "Амьтан явсан");
+        elements.mood.textContent = "TJ анхаарал хүсээд явчихлаа.";
+        elements.hint.textContent = "Хөгжил эсвэл цэвэр байдлыг нь удаан орхив.";
+      } else {
+        const lowest = Math.min(state.food, state.fun, state.clean, state.energy);
+        const reactingToFood = fedUntil > Date.now() && !state.sleeping;
+        elements.pet.textContent = state.sleeping ? "🐙💤" : reactingToFood ? "🐙💖" : lowest < 25 ? "🐙🥺" : "🐙";
+        elements.pet.setAttribute("aria-label", state.sleeping ? "Унтаж буй наймаалж" : "Таны наймаалж");
+        elements.mood.textContent = state.sleeping
+          ? "TJ зүүдээ зүүдлээд сайхан амарч байна."
+          : reactingToFood ? "Баярлалаа! Амттай байлаа! 🐙💖"
+          : lowest < 25 ? "Надад туслаач, нэг зүйл дутагдаж байна!" : "Сайн байна уу! Хамтдаа тоглоё.";
+        elements.hint.textContent = state.food < 20 || state.fun < 20 || state.clean < 20
+          ? "Яараарай! Хэрэгцээний нэг нь маш бага байна."
+          : "Хэрэгцээг нь анхаараарай. Амьтан чинь автоматаар хадгалагдана.";
+      }
+    }
+
+    function update(elapsedSeconds) {
+      if (state.ended) return;
+      const elapsed = Math.min(elapsedSeconds, 60);
+      state.food = Math.max(0, state.food - elapsed * 0.13);
+      state.fun = Math.max(0, state.fun - elapsed * (state.sleeping ? 0.025 : 0.08));
+      state.clean = Math.max(0, state.clean - elapsed * 0.05);
+      state.energy = Math.min(100, Math.max(0, state.energy + elapsed * (state.sleeping ? 0.65 : -0.07)));
+
+      if (state.food === 0) {
+        state.foodCriticalAt ??= Date.now();
+        if (Date.now() - state.foodCriticalAt >= 60_000) state.ended = "died";
+      } else {
+        state.foodCriticalAt = null;
+      }
+
+      if (state.fun === 0 || state.clean === 0) {
+        state.neglectedAt ??= Date.now();
+        if (Date.now() - state.neglectedAt >= 60_000) state.ended = "away";
+      } else {
+        state.neglectedAt = null;
+      }
+
+      state.day = Math.max(state.day, 1 + Math.floor((Date.now() - state.startedAt) / 60_000));
+      save();
+      render();
+    }
+
+    function animatePet(className) {
+      elements.pet.classList.remove(className);
+      void elements.pet.offsetWidth;
+      elements.pet.classList.add(className);
+      clearTimeout(playAnimationTimer);
+      playAnimationTimer = setTimeout(() => elements.pet.classList.remove(className), 700);
+    }
+
+    const effects = {
+      feed() {
+        state.food = Math.min(100, state.food + 32);
+        state.fun = Math.min(100, state.fun + 3);
+        state.foodCriticalAt = null;
+        fedUntil = Date.now() + 1800;
+        elements.pet.classList.remove("fed");
+        void elements.pet.offsetWidth;
+        elements.pet.classList.add("fed");
+        clearTimeout(feedAnimationTimer);
+        feedAnimationTimer = setTimeout(() => {
+          elements.pet.classList.remove("fed");
+        }, 650);
+        elements.hint.textContent = "Амттай хоол байлаа! 🍓";
+      },
+      read() {
+        if (state.sleeping) {
+          elements.hint.textContent = "TJ унтаж байна. Эхлээд сэрээгээрэй.";
+          return;
+        }
+        if (state.energy < 6) {
+          elements.hint.textContent = "TJ ядарчээ. Уншихын өмнө амраагаарай.";
+          return;
+        }
+        state.fun = Math.min(100, state.fun + 18);
+        state.energy = Math.max(0, state.energy - 6);
+        state.neglectedAt = null;
+        animatePet("playing");
+        elements.hint.textContent = "TJ номын явдалд сэтгэл хөдөллөө! 📖";
+      },
+      play() {
+        if (state.sleeping) {
+          elements.hint.textContent = "TJ унтаж байна. Эхлээд сэрээгээрэй.";
+          return;
+        }
+        if (state.energy < 12) {
+          elements.hint.textContent = "TJ ядарчээ. Тоглохын өмнө амраагаарай.";
+          return;
+        }
+        state.fun = Math.min(100, state.fun + 28);
+        state.energy = Math.max(0, state.energy - 12);
+        state.food = Math.max(0, state.food - 5);
+        state.neglectedAt = null;
+        animatePet("playing");
+        elements.hint.textContent = "TJ чамтай тоглох дуртай! 🎾";
+      },
+      phone() {
+        if (state.sleeping) {
+          elements.hint.textContent = "TJ унтаж байна. Эхлээд сэрээгээрэй.";
+          return;
+        }
+        if (state.energy < 3) {
+          elements.hint.textContent = "TJ ядарчээ. Утсаар үзэхийн өмнө амраагаарай.";
+          return;
+        }
+        state.fun = Math.min(100, state.fun + 12);
+        state.energy = Math.max(0, state.energy - 3);
+        state.neglectedAt = null;
+        animatePet("playing");
+        elements.hint.textContent = "TJ утасны хөгжилтэй үедээ тоглож байна! 📱";
+      },
+      clean() {
+        state.clean = Math.min(100, state.clean + 40);
+        state.fun = Math.min(100, state.fun + 4);
+        state.neglectedAt = null;
+        const bubbles = document.querySelector("#wash-bubbles");
+        bubbles.classList.remove("active");
+        void bubbles.offsetWidth;
+        bubbles.classList.add("active");
+        clearTimeout(washAnimationTimer);
+        washAnimationTimer = setTimeout(() => bubbles.classList.remove("active"), 1300);
+        elements.hint.textContent = "Цэвэрхэн, сайхан боллоо! 🫧";
+      },
+      sleep() {
+        state.sleeping = !state.sleeping;
+        elements.hint.textContent = state.sleeping ? "Сайхан амраарай, TJ! 🌙" : "Өглөөний мэнд, TJ! ☀️";
+      }
+    };
+
+    elements.buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        effects[button.dataset.action]();
+        save();
+        render();
+      });
+    });
+
+    elements.restart.addEventListener("click", () => {
+      state = { ...initialState, day: 1, startedAt: Date.now(), lastUpdated: Date.now() };
+      save();
+      render();
+    });
+
+    const now = Date.now();
+    update(Math.max(0, (now - state.lastUpdated) / 1000));
+    setInterval(() => update((Date.now() - state.lastUpdated) / 1000), 1000);
+    render();
+  </script>
+</body>
+</html>
