@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff6e8">
   <title>Миний амьтан</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <main class="game">
@@ -14,19 +14,59 @@
         <p class="eyebrow">Өдөр бүр анхаараарай</p>
         <h1>Миний амьтан</h1>
       </div>
-      <div class="day-badge" aria-live="polite">Өдөр <span id="day">1</span></div>
+      <div class="header-badges">
+        <div class="coin-badge" aria-live="polite">🪙 <span id="coin-count">100</span></div>
+        <div class="day-badge" aria-live="polite">Өдөр <span id="day">1</span></div>
+      </div>
     </header>
+
+    <div class="theme-switch" role="group" aria-label="Сэдэв сонгох">
+      <button type="button" data-theme-option="normal" aria-pressed="true">☀️ Энгийн</button>
+      <button type="button" data-theme-option="christmas" aria-pressed="false">🎄 Зул сар</button>
+      <button type="button" id="pet-picker-open" aria-haspopup="dialog">🐾 Амьтан солих</button>
+    </div>
 
     <section class="pet-card" aria-label="Таны амьтан">
       <div class="scene">
         <div class="sun" aria-hidden="true"></div>
+        <div class="holiday-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="snowfall" aria-hidden="true">
+          <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
+        </div>
         <div class="stars" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="wash-bubbles" id="wash-bubbles" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
-        <div class="pet" id="pet" role="img" aria-label="Наймаалж">🐙</div>
+        <div class="pet" id="pet" role="img" aria-label="TJ, өхөөрдөм шишүүхэй">
+          <span class="pet-emoji" id="pet-emoji" aria-hidden="true"></span>
+          <span class="hamster-body"></span>
+          <span class="hamster-ear hamster-ear-left"></span>
+          <span class="hamster-ear hamster-ear-right"></span>
+          <span class="hamster-paw hamster-paw-left"></span>
+          <span class="hamster-paw hamster-paw-right"></span>
+          <span class="santa-hat" aria-hidden="true"><span></span></span>
+          <span class="hamster-face">
+            <span class="hamster-patch hamster-patch-left"></span>
+            <span class="hamster-patch hamster-patch-right"></span>
+            <span class="hamster-eye hamster-eye-left"></span>
+            <span class="hamster-eye hamster-eye-right"></span>
+            <span class="hamster-cheek hamster-cheek-left"></span>
+            <span class="hamster-cheek hamster-cheek-right"></span>
+            <span class="hamster-nose"></span>
+            <span class="hamster-mouth"></span>
+            <span class="hamster-whiskers hamster-whiskers-left"></span>
+            <span class="hamster-whiskers hamster-whiskers-right"></span>
+          </span>
+        </div>
+        <div class="activity-prop" id="activity-prop" aria-hidden="true"></div>
+        <div class="holiday-decorations" aria-hidden="true">
+          <span class="holiday-tree">🎄</span>
+          <span class="holiday-gifts">🎁🎁</span>
+        </div>
         <div class="ground" aria-hidden="true"></div>
       </div>
       <div class="pet-caption">
@@ -57,6 +97,33 @@
       </div>
     </section>
 
+    <section class="habits" aria-label="Өдөр тутмын зуршил">
+      <div class="habits-heading">
+        <div>
+          <h2>Өнөөдрийн зуршил</h2>
+          <p>Бяцхан даалгавраа биелүүлээрэй</p>
+        </div>
+        <span id="habit-progress">0/3</span>
+      </div>
+      <div class="habit-list">
+        <div class="habit-item" id="habit-feed">
+          <span class="habit-icon" aria-hidden="true">🍎</span>
+          <div><strong>Амьтдаа хоол өг</strong><small>Өдөрт 1 удаа</small></div>
+          <span class="habit-status">Биелээгүй</span>
+        </div>
+        <div class="habit-item" id="habit-fun">
+          <span class="habit-icon" aria-hidden="true">🎾</span>
+          <div><strong>Хамтдаа тогло</strong><small>Ном уншиж эсвэл тогло</small></div>
+          <span class="habit-status">Биелээгүй</span>
+        </div>
+        <div class="habit-item" id="habit-clean">
+          <span class="habit-icon" aria-hidden="true">🫧</span>
+          <div><strong>Цэвэр байдалд анхаар</strong><small>Өдөрт 1 удаа угаа</small></div>
+          <span class="habit-status">Биелээгүй</span>
+        </div>
+      </div>
+    </section>
+
     <section class="actions" aria-label="Амьтнаа асрах">
       <button type="button" data-action="feed"><span>🍓</span>Хоол өгөх</button>
       <button type="button" data-action="read"><span>📖</span>Унших</button>
@@ -64,26 +131,111 @@
       <button type="button" data-action="phone"><span>📱</span>Утсаар үзэх</button>
       <button type="button" data-action="clean"><span>🧼</span>Усанд оруулах</button>
       <button type="button" data-action="sleep"><span>🌙</span><span id="sleep-label">Унтуулах</span></button>
+      <button type="button" data-action="games"><span>🕹️</span>Зоосны тоглоом</button>
     </section>
+    <dialog class="food-picker" id="food-picker" aria-labelledby="food-picker-title">
+      <div class="food-picker-header">
+        <div>
+          <h2 id="food-picker-title">Хоол сонгох</h2>
+          <p>Хоол бүрийн үнэ зоосоор</p>
+        </div>
+        <button class="food-picker-close" type="button" aria-label="Хаах">×</button>
+      </div>
+      <div class="food-options">
+        <button class="food-option" type="button" data-food="sandwich" data-price="10" data-label="Сэндвич">
+          <span class="food-icon">🥪</span><span class="food-name">Сэндвич</span><span class="food-price">🪙 10</span>
+        </button>
+        <button class="food-option" type="button" data-food="ice-cream" data-price="15" data-label="Зайрмаг">
+          <span class="food-icon">🍦</span><span class="food-name">Зайрмаг</span><span class="food-price">🪙 15</span>
+        </button>
+        <button class="food-option" type="button" data-food="apple" data-price="5" data-label="Алим">
+          <span class="food-icon">🍎</span><span class="food-name">Алим</span><span class="food-price">🪙 5</span>
+        </button>
+        <button class="food-option" type="button" data-food="banana" data-price="5" data-label="Гадил">
+          <span class="food-icon">🍌</span><span class="food-name">Гадил</span><span class="food-price">🪙 5</span>
+        </button>
+        <button class="food-option" type="button" data-food="smoothie" data-price="5" data-label="Смүүти">
+          <span class="food-icon">🥤</span><span class="food-name">Смүүти</span><span class="food-price">🪙 5</span>
+        </button>
+        <button class="food-option" type="button" data-food="juice" data-price="5" data-label="Жүүс">
+          <span class="food-icon">🧃</span><span class="food-name">Жүүс</span><span class="food-price">🪙 5</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog class="food-picker pet-picker" id="pet-picker" aria-labelledby="pet-picker-title">
+      <div class="food-picker-header">
+        <div>
+          <h2 id="pet-picker-title">Амьтаа сонгоорой</h2>
+          <p>Тэжээх амьтнаа сонгоно уу</p>
+        </div>
+        <button class="food-picker-close" type="button" aria-label="Хаах">×</button>
+      </div>
+      <div class="pet-options" role="group" aria-label="Амьтны сонголт">
+        <button type="button" class="pet-option" data-pet-type="hamster" data-pet-label="шишүүхэй"><span>🐹</span><small>Шишүүхэй</small></button>
+        <button type="button" class="pet-option" data-pet-type="cat" data-pet-label="муур"><span>🐱</span><small>Муур</small></button>
+        <button type="button" class="pet-option" data-pet-type="dog" data-pet-label="нохой"><span>🐶</span><small>Нохой</small></button>
+        <button type="button" class="pet-option" data-pet-type="rabbit" data-pet-label="туулай"><span>🐰</span><small>Туулай</small></button>
+        <button type="button" class="pet-option" data-pet-type="panda" data-pet-label="панда"><span>🐼</span><small>Панда</small></button>
+        <button type="button" class="pet-option" data-pet-type="fox" data-pet-label="үнэг"><span>🦊</span><small>Үнэг</small></button>
+      </div>
+    </dialog>
+    <dialog class="food-picker games-picker" id="games-picker" aria-labelledby="games-picker-title">
+      <div class="food-picker-header">
+        <div>
+          <h2 id="games-picker-title">Зоосны тоглоом сонгох</h2>
+          <p>Ялбал зоос авна!</p>
+        </div>
+        <button class="food-picker-close" type="button" aria-label="Хаах">×</button>
+      </div>
+      <div class="game-menu" id="game-menu">
+        <button class="game-choice" type="button" data-game="catch">
+          <span class="game-choice-icon">🍓</span><span><strong>Амттан барих</strong><small>5 амттан барьж 10 зоос ав</small></span>
+        </button>
+        <button class="game-choice" type="button" data-game="memory">
+          <span class="game-choice-icon">🧠</span><span><strong>Хос олох</strong><small>3 хосыг олж 10 зоос ав</small></span>
+        </button>
+        <button class="game-choice" type="button" data-game="division">
+          <span class="game-choice-icon">➗</span><span><strong>Хуваах бодлого</strong><small>5 бодлого, зөв бүрт 2 зоос</small></span>
+        </button>
+      </div>
+      <div class="game-round hidden" id="game-round">
+        <h3 id="game-round-title"></h3>
+        <p id="game-round-status" aria-live="polite"></p>
+        <div class="game-controls" id="game-controls"></div>
+        <button class="game-menu-back" id="game-menu-back" type="button">← Тоглоом сонгох</button>
+      </div>
+    </dialog>
     <p class="hint" id="hint" aria-live="polite">Хэрэгцээг нь анхаараарай. Амьтан чинь автоматаар хадгалагдана.</p>
     <button class="restart hidden" type="button" id="restart">Дахин эхлэх</button>
   </main>
 
   <script>
     const STORAGE_KEY = "minii-amitan-save";
+    const THEME_STORAGE_KEY = "minii-amitan-theme";
     const initialState = {
       food: 85,
       fun: 80,
       clean: 90,
       energy: 75,
+      coins: 10,
+      coinEconomyVersion: 1,
       sleeping: false,
       ended: "",
       foodCriticalAt: null,
       neglectedAt: null,
+      habitsDate: "",
+      habits: { feed: false, fun: false, clean: false },
+      petType: "hamster",
+      petLabel: "шишүүхэй",
       day: 1,
       startedAt: Date.now(),
       lastUpdated: Date.now()
     };
+
+    function todayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
 
     function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -97,7 +249,26 @@
           }
           state[key] = Math.max(0, Math.min(100, state[key]));
         }
-        return state;
+        if (parsed.coinEconomyVersion !== initialState.coinEconomyVersion) {
+          state.coins = initialState.coins;
+          state.coinEconomyVersion = initialState.coinEconomyVersion;
+        }
+        if (typeof state.coins !== "number" || !Number.isFinite(state.coins) || state.coins < 0) {
+          return { ...initialState };
+        }
+        state.coins = Math.floor(state.coins);
+      if (typeof state.petType !== "string" || typeof state.petLabel !== "string") {
+        state.petType = "hamster";
+        state.petLabel = "шишүүхэй";
+      }
+      if (state.habitsDate !== todayKey()) {
+        state.habitsDate = todayKey();
+        state.habits = { feed: false, fun: false, clean: false };
+      }
+      if (!state.habits || typeof state.habits !== "object") {
+        state.habits = { feed: false, fun: false, clean: false };
+      }
+      return state;
       } catch {
         return { ...initialState };
       }
@@ -108,19 +279,82 @@
     let feedAnimationTimer;
     let playAnimationTimer;
     let washAnimationTimer;
+    let activityPropTimer;
+    let memoryTimer;
+    let activeGame = "";
+    let actionHint = "";
     const elements = {
       pet: document.querySelector("#pet"),
+      activityProp: document.querySelector("#activity-prop"),
       mood: document.querySelector("#mood"),
       day: document.querySelector("#day"),
       sleepLabel: document.querySelector("#sleep-label"),
+      coinCount: document.querySelector("#coin-count"),
+      petEmoji: document.querySelector("#pet-emoji"),
+      petPicker: document.querySelector("#pet-picker"),
+      petPickerOpen: document.querySelector("#pet-picker-open"),
+      petOptions: document.querySelectorAll(".pet-option"),
+      foodPicker: document.querySelector("#food-picker"),
+      foodOptions: document.querySelectorAll(".food-option"),
+      gamesPicker: document.querySelector("#games-picker"),
+      gameMenu: document.querySelector("#game-menu"),
+      gameChoices: document.querySelectorAll(".game-choice"),
+      gameRound: document.querySelector("#game-round"),
+      gameRoundTitle: document.querySelector("#game-round-title"),
+      gameRoundStatus: document.querySelector("#game-round-status"),
+      gameControls: document.querySelector("#game-controls"),
+      gameMenuBack: document.querySelector("#game-menu-back"),
       hint: document.querySelector("#hint"),
       restart: document.querySelector("#restart"),
-      buttons: document.querySelectorAll(".actions button")
+      buttons: document.querySelectorAll(".actions button"),
+      themeButtons: document.querySelectorAll(".theme-switch button")
     };
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("christmas", theme === "christmas");
+      elements.themeButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.themeOption === theme));
+      });
+    }
+
+    let theme = localStorage.getItem(THEME_STORAGE_KEY) === "christmas" ? "christmas" : "normal";
+    applyTheme(theme);
+
+    elements.themeButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        theme = button.dataset.themeOption;
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+        applyTheme(theme);
+      });
+    });
+
+    elements.petPickerOpen.addEventListener("click", () => elements.petPicker.showModal());
+    elements.petPicker.querySelector(".food-picker-close").addEventListener("click", () => elements.petPicker.close());
+    elements.petOptions.forEach(option => {
+      option.addEventListener("click", () => {
+        state.petType = option.dataset.petType;
+        state.petLabel = option.dataset.petLabel;
+        save();
+        render();
+        elements.petPicker.close();
+      });
+    });
 
     function save() {
       state.lastUpdated = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function completeHabit(kind) {
+      if (state.habitsDate !== todayKey()) {
+        state.habitsDate = todayKey();
+        state.habits = { feed: false, fun: false, clean: false };
+      }
+      if (!state.habits[kind]) {
+        state.habits[kind] = true;
+        state.coins = Math.min(999, state.coins + 2);
+        actionHint = "Зуршил биеллээ! 2 зоос авлаа. ✨";
+      }
     }
 
     function render() {
@@ -136,37 +370,66 @@
         meter.parentElement.setAttribute("aria-valuenow", value);
       }
       elements.day.textContent = state.day;
-      const petSizeRem = Math.min(7, 1.75 + (Math.max(1, state.day) - 1) * 0.65);
+      elements.coinCount.textContent = state.coins;
+      if (state.habitsDate !== todayKey()) {
+        state.habitsDate = todayKey();
+        state.habits = { feed: false, fun: false, clean: false };
+      }
+      let completedHabits = 0;
+      for (const kind of ["feed", "fun", "clean"]) {
+        const item = document.querySelector(`#habit-${kind}`);
+        const done = Boolean(state.habits[kind]);
+        if (done) completedHabits += 1;
+        item.classList.toggle("completed", done);
+        item.querySelector(".habit-status").textContent = done ? "Биеллээ ✓" : "Биелээгүй";
+      }
+      document.querySelector("#habit-progress").textContent = `${completedHabits}/3`;
+      elements.foodOptions.forEach(option => {
+        option.disabled = Boolean(state.ended) || state.coins < Number(option.dataset.price);
+      });
+      elements.gameChoices.forEach(choice => {
+        choice.disabled = Boolean(state.ended);
+      });
+      const petSizeRem = state.petType === "hamster"
+        ? Math.min(2.35, 2.05 + (Math.max(1, state.day) - 1) * 0.05)
+        : Math.min(1.95, 1.5 + (Math.max(1, state.day) - 1) * 0.05);
       elements.pet.style.fontSize = `${petSizeRem}rem`;
+      const emojiByType = { cat: "🐱", dog: "🐶", rabbit: "🐰", panda: "🐼", fox: "🦊" };
+      elements.pet.classList.toggle("emoji-mode", state.petType !== "hamster");
+      elements.petEmoji.textContent = emojiByType[state.petType] || "";
+      elements.petOptions.forEach(option => {
+        option.setAttribute("aria-pressed", String(option.dataset.petType === state.petType));
+      });
       elements.sleepLabel.textContent = state.sleeping ? "Сэрээх" : "Унтуулах";
       elements.pet.classList.toggle("sleeping", state.sleeping);
+      elements.pet.classList.toggle("happy", fedUntil > Date.now() && !state.sleeping);
+      elements.pet.classList.toggle("worried", !state.ended && Math.min(state.food, state.fun, state.clean, state.energy) < 25);
+      elements.pet.classList.toggle("ended-died", state.ended === "died");
+      elements.pet.classList.toggle("ended-away", state.ended === "away");
       document.body.classList.toggle("night", state.sleeping && !state.ended);
       document.querySelector(".game").classList.toggle("night", state.sleeping && !state.ended);
       elements.buttons.forEach(button => button.disabled = Boolean(state.ended));
       elements.restart.classList.toggle("hidden", !state.ended);
 
       if (state.ended === "died") {
-        elements.pet.textContent = "🐙🥀";
-        elements.pet.setAttribute("aria-label", "Амьтан нас барсан");
+        elements.pet.setAttribute("aria-label", "TJ өлссөөр байгаад нас барсан");
         elements.mood.textContent = "TJ өлссөөр байгаад нас барлаа.";
-        elements.hint.textContent = "Амьтан чинь хоолгүй хэт удаан байлаа.";
+        elements.hint.textContent = "TJ хоолгүй хэт удаан байлаа.";
       } else if (state.ended === "away") {
-        elements.pet.textContent = "🐙💨";
-        elements.pet.setAttribute("aria-label", "Амьтан явсан");
+        elements.pet.setAttribute("aria-label", "TJ анхаарал хүсээд явсан");
         elements.mood.textContent = "TJ анхаарал хүсээд явчихлаа.";
         elements.hint.textContent = "Хөгжил эсвэл цэвэр байдлыг нь удаан орхив.";
       } else {
         const lowest = Math.min(state.food, state.fun, state.clean, state.energy);
         const reactingToFood = fedUntil > Date.now() && !state.sleeping;
-        elements.pet.textContent = state.sleeping ? "🐙💤" : reactingToFood ? "🐙💖" : lowest < 25 ? "🐙🥺" : "🐙";
-        elements.pet.setAttribute("aria-label", state.sleeping ? "Унтаж буй наймаалж" : "Таны наймаалж");
+        elements.pet.setAttribute("aria-label", state.sleeping ? `Унтаж буй TJ ${state.petLabel}` : lowest < 25 ? `Тусламж хүсэж буй TJ ${state.petLabel}` : `TJ, өхөөрдөм ${state.petLabel}`);
         elements.mood.textContent = state.sleeping
           ? "TJ зүүдээ зүүдлээд сайхан амарч байна."
-          : reactingToFood ? "Баярлалаа! Амттай байлаа! 🐙💖"
+          : reactingToFood ? "Баярлалаа! Амттай байлаа! 💖"
           : lowest < 25 ? "Надад туслаач, нэг зүйл дутагдаж байна!" : "Сайн байна уу! Хамтдаа тоглоё.";
-        elements.hint.textContent = state.food < 20 || state.fun < 20 || state.clean < 20
+        elements.hint.textContent = actionHint || (state.food < 20 || state.fun < 20 || state.clean < 20
           ? "Яараарай! Хэрэгцээний нэг нь маш бага байна."
-          : "Хэрэгцээг нь анхаараарай. Амьтан чинь автоматаар хадгалагдана.";
+          : "Хэрэгцээг нь анхаараарай. Амьтан чинь автоматаар хадгалагдана.");
       }
     }
 
@@ -205,8 +468,182 @@
       playAnimationTimer = setTimeout(() => elements.pet.classList.remove(className), 700);
     }
 
+    function showActivityProp(symbol, name) {
+      clearTimeout(activityPropTimer);
+      elements.activityProp.textContent = symbol;
+      elements.activityProp.setAttribute("aria-label", name);
+      elements.activityProp.classList.remove("visible");
+      void elements.activityProp.offsetWidth;
+      elements.activityProp.classList.add("visible");
+      activityPropTimer = setTimeout(() => elements.activityProp.classList.remove("visible"), 2600);
+    }
+
+    function showGamesMenu() {
+      activeGame = "";
+      clearTimeout(memoryTimer);
+      elements.gameMenu.classList.remove("hidden");
+      elements.gameRound.classList.add("hidden");
+      elements.gameControls.replaceChildren();
+    }
+
+    function finishMiniGame(reward, message) {
+      if (reward > 0 && !state.ended) {
+        state.coins += reward;
+        message += ` +${reward} 🪙`;
+        save();
+        render();
+      }
+      activeGame = "";
+      elements.gameControls.replaceChildren();
+      elements.gameRoundStatus.textContent = message;
+    }
+
+    function addGameButton(label, className, onClick) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", onClick);
+      elements.gameControls.append(button);
+      return button;
+    }
+
+    function startMiniGame(game) {
+      if (state.ended) return;
+      showGamesMenu();
+      activeGame = game;
+      elements.gameMenu.classList.add("hidden");
+      elements.gameRound.classList.remove("hidden");
+
+      if (game === "catch") {
+        elements.gameRoundTitle.textContent = "Амттан барих";
+        elements.gameRoundStatus.textContent = "5 амттанг дарж бариарай!";
+        const area = document.createElement("div");
+        area.className = "catch-area";
+        const target = addGameButton("🍓", "catch-target", () => {
+          if (activeGame !== "catch") return;
+          caught += 1;
+          if (caught === 5) {
+            finishMiniGame(10, "Бүгдийг нь барилаа!");
+          } else {
+            elements.gameRoundStatus.textContent = `${caught}/5 барилаа! Дахиад бариарай.`;
+            target.style.left = `${5 + Math.random() * 75}%`;
+            target.style.top = `${5 + Math.random() * 60}%`;
+          }
+        });
+        let caught = 0;
+        target.setAttribute("aria-label", "Амттан барих");
+        target.style.left = "42%";
+        target.style.top = "35%";
+        area.append(target);
+        elements.gameControls.append(area);
+        return;
+      }
+
+      if (game === "memory") {
+        elements.gameRoundTitle.textContent = "Хос олох";
+        elements.gameRoundStatus.textContent = "Адилхан 3 хосыг олоорой!";
+        const symbols = ["🍎", "🍌", "🍓", "🍎", "🍌", "🍓"];
+        for (let index = symbols.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [symbols[index], symbols[randomIndex]] = [symbols[randomIndex], symbols[index]];
+        }
+        const board = document.createElement("div");
+        board.className = "memory-board";
+        const cards = [];
+        const selected = [];
+        const matched = new Set();
+        let pairs = 0;
+
+        symbols.forEach((symbol, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "memory-card";
+          card.textContent = "❔";
+          card.setAttribute("aria-label", `Нууц карт ${index + 1}`);
+          card.addEventListener("click", () => {
+            if (activeGame !== "memory" || matched.has(index) || selected.includes(index) || selected.length === 2) return;
+            card.textContent = symbol;
+            card.setAttribute("aria-label", symbol);
+            card.classList.add("revealed");
+            selected.push(index);
+            if (selected.length !== 2) return;
+
+            if (symbols[selected[0]] === symbols[selected[1]]) {
+              selected.forEach(match => {
+                matched.add(match);
+                cards[match].classList.add("matched");
+                cards[match].disabled = true;
+              });
+              selected.length = 0;
+              pairs += 1;
+              if (pairs === 3) finishMiniGame(10, "Бүх хосыг оллоо!");
+            } else {
+              memoryTimer = setTimeout(() => {
+                selected.forEach(miss => {
+                  cards[miss].textContent = "❔";
+                  cards[miss].setAttribute("aria-label", `Нууц карт ${miss + 1}`);
+                  cards[miss].classList.remove("revealed");
+                });
+                selected.length = 0;
+              }, 700);
+            }
+          });
+          cards.push(card);
+          board.append(card);
+        });
+        elements.gameControls.append(board);
+        return;
+      }
+
+      if (game === "division") {
+        elements.gameRoundTitle.textContent = "Хуваах бодлого";
+        const totalQuestions = 5;
+        const coinsPerAnswer = 2;
+        let questionNumber = 0;
+        let score = 0;
+
+        function askDivisionQuestion() {
+          if (questionNumber === totalQuestions) {
+            finishMiniGame(score * coinsPerAnswer, `${totalQuestions} бодлогоос ${score}-ыг зөв бодлоо!`);
+            return;
+          }
+
+          questionNumber += 1;
+          const divisor = 2 + Math.floor(Math.random() * 9);
+          const quotient = 2 + Math.floor(Math.random() * 11);
+          const dividend = divisor * quotient;
+          elements.gameRoundStatus.textContent = `${questionNumber}/${totalQuestions}: ${dividend} ÷ ${divisor} = ?`;
+          elements.gameControls.replaceChildren();
+
+          const answers = new Set([quotient]);
+          while (answers.size < 4) {
+            const offset = 1 + Math.floor(Math.random() * 5);
+            const distractor = Math.random() < 0.5 ? quotient - offset : quotient + offset;
+            if (distractor > 0) answers.add(distractor);
+          }
+
+          [...answers]
+            .sort(() => Math.random() - 0.5)
+            .forEach(answer => {
+              addGameButton(String(answer), "division-answer", () => {
+                if (activeGame !== "division") return;
+                if (answer === quotient) score += 1;
+                askDivisionQuestion();
+              });
+            });
+        }
+
+        askDivisionQuestion();
+      }
+    }
+
     const effects = {
-      feed() {
+      feed(food) {
+        if (state.sleeping) {
+          actionHint = "TJ унтаж байна. Хоол өгөхийн өмнө сэрээгээрэй.";
+          return;
+        }
         state.food = Math.min(100, state.food + 32);
         state.fun = Math.min(100, state.fun + 3);
         state.foodCriticalAt = null;
@@ -218,7 +655,8 @@
         feedAnimationTimer = setTimeout(() => {
           elements.pet.classList.remove("fed");
         }, 650);
-        elements.hint.textContent = "Амттай хоол байлаа! 🍓";
+        actionHint = `${food.label} амттай байлаа! ${food.icon}`;
+        completeHabit("feed");
       },
       read() {
         if (state.sleeping) {
@@ -232,8 +670,10 @@
         state.fun = Math.min(100, state.fun + 18);
         state.energy = Math.max(0, state.energy - 6);
         state.neglectedAt = null;
+        showActivityProp("📖", "Ном");
         animatePet("playing");
         elements.hint.textContent = "TJ номын явдалд сэтгэл хөдөллөө! 📖";
+        completeHabit("fun");
       },
       play() {
         if (state.sleeping) {
@@ -249,7 +689,8 @@
         state.food = Math.max(0, state.food - 5);
         state.neglectedAt = null;
         animatePet("playing");
-        elements.hint.textContent = "TJ чамтай тоглох дуртай! 🎾";
+        actionHint = "TJ чамтай тоглох дуртай! 🎾";
+        completeHabit("fun");
       },
       phone() {
         if (state.sleeping) {
@@ -263,10 +704,16 @@
         state.fun = Math.min(100, state.fun + 12);
         state.energy = Math.max(0, state.energy - 3);
         state.neglectedAt = null;
+        showActivityProp("📱", "Утас");
         animatePet("playing");
         elements.hint.textContent = "TJ утасны хөгжилтэй үедээ тоглож байна! 📱";
+        completeHabit("fun");
       },
       clean() {
+        if (state.sleeping) {
+          actionHint = "TJ унтаж байна. Усанд оруулахын өмнө сэрээгээрэй.";
+          return;
+        }
         state.clean = Math.min(100, state.clean + 40);
         state.fun = Math.min(100, state.fun + 4);
         state.neglectedAt = null;
@@ -277,6 +724,7 @@
         clearTimeout(washAnimationTimer);
         washAnimationTimer = setTimeout(() => bubbles.classList.remove("active"), 1300);
         elements.hint.textContent = "Цэвэрхэн, сайхан боллоо! 🫧";
+        completeHabit("clean");
       },
       sleep() {
         state.sleeping = !state.sleeping;
@@ -286,14 +734,72 @@
 
     elements.buttons.forEach(button => {
       button.addEventListener("click", () => {
+        if (button.dataset.action === "games") {
+          showGamesMenu();
+          elements.gamesPicker.showModal();
+          return;
+        }
+        if (button.dataset.action === "feed") {
+          if (state.sleeping) {
+            actionHint = "TJ унтаж байна. Хоол өгөхийн өмнө сэрээгээрэй.";
+            render();
+            return;
+          }
+          elements.foodPicker.showModal();
+          return;
+        }
+        actionHint = "";
+        clearTimeout(activityPropTimer);
+        elements.activityProp.classList.remove("visible");
         effects[button.dataset.action]();
         save();
         render();
       });
     });
 
+    elements.gamesPicker.querySelector(".food-picker-close").addEventListener("click", () => {
+      elements.gamesPicker.close();
+    });
+    elements.gamesPicker.addEventListener("close", showGamesMenu);
+    elements.gameChoices.forEach(choice => {
+      choice.addEventListener("click", () => startMiniGame(choice.dataset.game));
+    });
+    elements.gameMenuBack.addEventListener("click", showGamesMenu);
+
+    elements.foodPicker.querySelector(".food-picker-close").addEventListener("click", () => {
+      elements.foodPicker.close();
+    });
+
+    elements.foodOptions.forEach(option => {
+      option.addEventListener("click", () => {
+        if (state.sleeping) {
+          elements.foodPicker.close();
+          actionHint = "TJ унтаж байна. Хоол өгөхийн өмнө сэрээгээрэй.";
+          render();
+          return;
+        }
+        const price = Number(option.dataset.price);
+        if (state.coins < price) {
+          actionHint = "Зоос хүрэлцэхгүй байна. Тоглож зоос цуглуулаарай.";
+          render();
+          return;
+        }
+        state.coins -= price;
+        actionHint = "";
+        clearTimeout(activityPropTimer);
+        elements.activityProp.classList.remove("visible");
+        effects.feed({
+          label: option.dataset.label,
+          icon: option.querySelector(".food-icon").textContent
+        });
+        elements.foodPicker.close();
+        save();
+        render();
+      });
+    });
+
     elements.restart.addEventListener("click", () => {
-      state = { ...initialState, day: 1, startedAt: Date.now(), lastUpdated: Date.now() };
+      state = { ...initialState, petType: state.petType, petLabel: state.petLabel, day: 1, startedAt: Date.now(), lastUpdated: Date.now() };
       save();
       render();
     });
